@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from soc import collect, enrich, response, store
+from soc import collect, enrich, observation, response, store
 
 
 class Pipeline(unittest.TestCase):
@@ -68,6 +68,17 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(response.decision(row,[],1),"awaiting hash corroboration")
         self.assertEqual(response.decision(row,[],2),"contain")
         self.assertEqual(response.decision(row,[ipaddress.ip_network("192.0.2.0/24")],5),"allowlisted")
+
+    def test_observation_pauses_and_freezes(self):
+        for stamp in (1000, 1030, 1030, 1020, 1400, 1430):
+            observation.record(self.db, stamp)
+        result = observation.report(self.db)
+        self.assertEqual(result["gaps_over_90s"], 1)
+        self.assertEqual(result["verified_seconds"], 60)
+        with patch.object(observation, "TARGET", 60):
+            observation.record(self.db, 1460)
+            self.assertEqual(observation.report(self.db)["last_utc_epoch"], 1430)
+            self.assertEqual(observation.report(self.db)["status"], "complete")
 
     def test_vt_lookup_contract(self):
         payload = {"data":{"attributes":{"last_analysis_stats":{"malicious":3},
