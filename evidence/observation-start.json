@@ -1,0 +1,11 @@
+{
+  "status": "collecting",
+  "target_hours": 72,
+  "verified_seconds": 481.5,
+  "first_utc_epoch": 1797504113.2930188,
+  "last_utc_epoch": 1797504594.8416955,
+  "gaps_over_90s": 0,
+  "live_event_counts": {
+    "connection": 1
+  }
+}

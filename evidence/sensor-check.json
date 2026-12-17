@@ -1,0 +1,14 @@
+{
+  "dataset": "authorized local SSH and benign SFTP smoke test",
+  "counts": {
+    "connection": 2,
+    "file": 1,
+    "login": 1
+  },
+  "case": {
+    "rule": "100112",
+    "digest": "4c469ecb192b8309750c477b9d36032eab2278377ed8ec1962de35fab2a34809",
+    "analyst": "Kamil Gizzatullin",
+    "decision": "non-public source"
+  }
+}

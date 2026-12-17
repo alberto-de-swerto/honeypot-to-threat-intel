@@ -1,0 +1,7 @@
+{
+  "client": "192.0.2.10",
+  "before_http": 200,
+  "after_http": "connection timed out",
+  "case": "726064ab15a0718c",
+  "decision": "nft verified"
+}
