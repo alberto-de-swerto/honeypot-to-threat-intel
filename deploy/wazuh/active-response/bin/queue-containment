@@ -1,0 +1,16 @@
+#!/var/ossec/framework/python/bin/python3
+"""Wazuh execd invokes this once for each matching alert."""
+import json
+import os
+import sys
+import tempfile
+
+message = json.loads(sys.stdin.readline())
+if message.get("command") == "add":
+    alert = message["parameters"]["alert"]
+    if str(alert["rule"]["id"]) in {"100111", "100112"}:
+        with tempfile.NamedTemporaryFile(mode="w", dir="/dispatch", delete=False) as out:
+            json.dump(alert, out)
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(out.name, out.name + ".json")

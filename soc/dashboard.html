@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Threat intelligence | Sensor operations</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192e2a;background:#f4f3ec;font:15px/1.45 system-ui,sans-serif}
+header{background:#19362f;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:15px max(5vw,24px)}
+.brand{font-weight:700;letter-spacing:-.03em}.brand:before{content:"";display:inline-block;width:11px;height:11px;margin-right:10px;background:#d6ed83;border-radius:2px}
+nav a{color:white;text-decoration:none;padding:6px 12px;border-radius:5px;font-size:13px}
+body[data-mode=replay] a[href='?mode=replay'],body[data-mode=live] a[href='?mode=live']{background:#d6ed83;color:#19362f}
+main{max-width:1450px;margin:auto;padding:32px 5vw 48px}h1{font:normal clamp(38px,4.4vw,70px)/1.08 Georgia,serif;letter-spacing:-.055em;margin:0 0 7px}
+h2{font-size:19px;letter-spacing:-.035em;margin:0 0 3px}p{margin:0;color:#465b54}small,th{font-size:11px;font-weight:650;letter-spacing:.055em;text-transform:uppercase}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:24px 0;border-block:1px solid #aeb8a9}
+.metrics div{padding:15px 12px 12px 0}.metrics strong{display:block;font:normal 40px/1.15 Georgia,serif}
+.ranks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:26px}
+article{background:#fffef9;border:1px solid #d5d9cd;border-radius:8px;padding:18px 20px}
+article small{color:#607269;font-size:10px}ol{list-style:none;padding:0;margin:13px 0 0}li{display:flex;justify-content:space-between;position:relative;padding:0 0 6px;margin:6px 0;font:13px ui-monospace,monospace}
+li i{position:absolute;height:2px;bottom:0;left:0;background:#65937c}.section{display:flex;justify-content:space-between;align-items:baseline}.empty{margin-top:16px;font-size:13px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid #d1d7cb;font-size:13px}
+th{font-size:10px;color:#51655b}td:first-child,td:nth-child(3),td:last-child,dd{font:12px ui-monospace,monospace}
+a{color:#195e46;text-underline-offset:3px}#detail{margin-top:22px}dl{display:grid;grid-template-columns:minmax(110px,185px) 1fr;gap:8px}dd{align-self:center;overflow-wrap:anywhere;margin:0}
+@media(max-width:700px){.ranks{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}header{flex-wrap:wrap;gap:10px}}
+</style>
+<body data-mode="{{MODE}}"><header><span class="brand">Sensor operations</span><nav aria-label="Dataset"><a href="?mode=replay">Scenario replay</a><a href="?mode=live">Live sensor</a></nav></header>
+<main><h1>Threat intelligence</h1><p>{{NOTICE}}</p>
+<section class="metrics">{{CARDS}}</section><section class="ranks">{{RANK}}</section>
+<div class="section"><h2>Incident queue</h2><small>Updated {{TIME}} UTC</small></div>
+<div class="scroll"><table><thead><tr><th>Case</th><th>Detection</th><th>Source IP</th><th>Assigned analyst</th><th>Status</th><th>Response</th><th>UTC</th></tr></thead><tbody>{{ROWS}}</tbody></table></div>{{DETAIL}}<p style="margin-top:20px"><a href="/observation.json">72-hour collection log</a></p></main></body></html>

@@ -1,0 +1,6 @@
+table inet sensor {
+  chain output {
+    type filter hook output priority -150; policy drop;
+    ct state established,related accept
+  }
+}

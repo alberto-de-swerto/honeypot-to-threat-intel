@@ -1,0 +1,158 @@
+name: honey-intel
+services:
+  init:
+    build: .
+    network_mode: none
+    command: ["python", "-m", "soc.init"]
+    volumes: [feed:/feed, replay:/replay, dispatch:/dispatch, state:/state]
+  sensor-net:
+    restart: unless-stopped
+    build: .
+    networks: [decoy]
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    command: ["sh", "-ec", "nft list table inet sensor >/dev/null 2>&1 || nft -f /etc/decoy.nft; exec sleep infinity"]
+    healthcheck:
+      test: ["CMD", "nft", "list", "chain", "inet", "sensor", "output"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+    ports:
+      - "127.0.0.1:2222:2222"
+  cowrie:
+    restart: unless-stopped
+    image: cowrie/cowrie:3.1.12
+    healthcheck:
+      test:
+        - CMD
+        - /cowrie/cowrie-env/bin/python3
+        - -c
+        - |
+          import time
+          from pathlib import Path
+          rows = Path('/proc/net/tcp').read_text().splitlines()[1:]
+          assert any(r.split()[1].endswith(':08AE') and r.split()[3] == '0A' for r in rows)
+          marker = Path('/cowrie/cowrie-git/var/run/lab-heartbeat')
+          marker.with_suffix('.tmp').write_text(str(time.time()))
+          marker.with_suffix('.tmp').replace(marker)
+      interval: 30s
+      start_period: 4s
+      timeout: 4s
+      retries: 3
+    network_mode: "service:sensor-net"
+    depends_on:
+      sensor-net:
+        condition: service_healthy
+    environment:
+      COWRIE_SSH_FORWARDING: "false"
+      COWRIE_HONEYPOT_DOWNLOAD_LIMIT_SIZE: "1048576"
+    volumes:
+      - cowrie-var:/cowrie/cowrie-git/var
+      - cowrie-etc:/cowrie/cowrie-git/etc
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+  wazuh:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: deploy/Wazuh.Dockerfile
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    network_mode: none
+    volumes:
+      - feed:/feed:ro
+      - dispatch:/dispatch
+    healthcheck:
+      test: ["CMD-SHELL", "/var/ossec/bin/wazuh-control status | grep -q 'wazuh-logcollector is running'"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+  protected:
+    restart: unless-stopped
+    build: .
+    networks: [internal]
+    command: ["python", "-m", "http.server", "8080", "--directory", "/srv"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+  response:
+    restart: unless-stopped
+    build: .
+    network_mode: "service:protected"
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, DAC_OVERRIDE]
+    security_opt: [no-new-privileges:true]
+    command: ["python", "-m", "soc.response"]
+    volumes:
+      - dispatch:/dispatch
+      - state:/state
+    environment:
+      ALLOW_CIDRS: ${ALLOW_CIDRS:-}
+  collect:
+    restart: unless-stopped
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    build: .
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    command: ["python", "-m", "soc.collect"]
+    volumes:
+      - cowrie-var:/sensor:ro
+      - feed:/feed
+      - state:/state
+      - replay:/replay:ro
+  enrich:
+    restart: unless-stopped
+    build: .
+    networks: [lookup]
+    cap_drop: [ALL]
+    command: ["python", "-m", "soc.enrich"]
+    environment:
+      VT_API_KEY: ${VT_API_KEY:-}
+    volumes:
+      - state:/state
+  dashboard:
+    restart: unless-stopped
+    build: .
+    networks: [view]
+    ports:
+      - "127.0.0.1:8787:8787"
+    cap_drop: [ALL]
+    command: ["python", "-m", "soc.dashboard"]
+    volumes:
+      - state:/state:ro
+  witness:
+    profiles: [tools]
+    build: .
+    networks:
+      internal:
+        ipv4_address: 192.0.2.10
+    cap_drop: [ALL]
+    command: ["python", "-m", "soc.witness"]
+    volumes: [replay:/replay, state:/state:ro]
+  benchmark:
+    profiles: [tools]
+    build: .
+    network_mode: none
+    command: ["python", "-m", "soc.benchmark"]
+    volumes: [replay:/replay, state:/state:ro]
+networks:
+  decoy: {}
+  internal:
+    internal: true
+    ipam:
+      config:
+        - subnet: 192.0.2.0/24
+
+  lookup: {}
+  view: {}
+volumes:
+  cowrie-var: {}
+  cowrie-etc: {}
+  feed: {}
+  dispatch: {}
+  replay: {}
+  state: {}

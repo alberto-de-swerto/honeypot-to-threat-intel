@@ -1,0 +1,17 @@
+<group name="local,honey_intel,">
+  <rule id="100110" level="1">
+    <decoded_as>json</decoded_as>
+    <field name="pipeline">^honey-intel$</field>
+    <description>Normalized lab security event</description>
+  </rule>
+  <rule id="100111" level="8">
+    <if_sid>100110</if_sid>
+    <field name="signal">^auth_burst$</field>
+    <description>Repeated authentication failures from $(address)</description>
+  </rule>
+  <rule id="100112" level="9">
+    <if_sid>100110</if_sid>
+    <field name="signal">^file_transfer$</field>
+    <description>File transfer with a SHA-256 digest from $(address)</description>
+  </rule>
+</group>
