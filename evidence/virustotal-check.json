@@ -1,0 +1,16 @@
+{
+  "checked_at_utc": "2026-12-17T13:48:17+00:00",
+  "provider": "VirusTotal API v3",
+  "authenticated_control": {
+    "input": "SHA-256 of an empty file",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "http_status": 200,
+    "lookup_status": "ok",
+    "malicious_engine_count": 0
+  },
+  "sensor_observation": {
+    "input": "SHA-256 of the local benign SFTP fixture",
+    "sha256": "4c469ecb192b8309750c477b9d36032eab2278377ed8ec1962de35fab2a34809",
+    "worker_status": "http-404"
+  }
+}
