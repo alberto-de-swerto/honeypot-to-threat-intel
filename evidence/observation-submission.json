@@ -1,0 +1,13 @@
+{
+  "dataset": "local Cowrie observation",
+  "status": "interim",
+  "started_at_utc": "2026-12-17T10:41:53.293019+00:00",
+  "cutoff_utc": "2026-12-18T17:00:00+00:00",
+  "last_heartbeat_utc": "2026-12-18T16:59:54.043149+00:00",
+  "verified_seconds": 109080.8,
+  "gaps_over_90s_between_heartbeats": 0,
+  "seconds_since_last_heartbeat_at_cutoff": 6.0,
+  "live_event_counts": {
+    "connection": 1
+  }
+}

@@ -37,6 +37,8 @@ Each experiment used two incident types and two single-failure controls. Neither
 
 ## Data collection
 
+At the submission cutoff on **18 December 2026 at 20:00 MSK (17:00 UTC)**, Cowrie had accumulated **30 h 18 min** of verified listener coverage (109,080.8 seconds). There were **zero gaps over 90 seconds**. The window contained one local connection check and generated zero live cases. The SFTP smoke test took place before the window. [Submission snapshot](evidence/observation-submission.json)
+
 The lab binds SSH and the dashboard to loopback. A verified listener heartbeat accumulates the first 72 hours of local observation across restarts. Check [the collection log](http://127.0.0.1:8787/observation.json). It reports the measured duration, gaps and event counts. A sleeping host pauses coverage. The project records a local deployment and synthetic benchmark. Public internet traffic and multi-day findings require a separate observation period.
 
 ## Team workflow

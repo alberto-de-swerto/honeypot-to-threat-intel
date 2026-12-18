@@ -13,6 +13,7 @@ EVIDENCE = DOCS.parent / "evidence"
 MAIN = json.loads((EVIDENCE / "benchmark.json").read_text())
 ZERO = json.loads((EVIDENCE / "zero-delay.json").read_text())
 WITNESS = json.loads((EVIDENCE / "firewall-check.json").read_text())
+OBSERVATION = json.loads((EVIDENCE / "observation-submission.json").read_text())
 W, H = A4
 L, R = 47, W - 47
 WIDTH = R - L
@@ -105,7 +106,15 @@ for vals in [
 ]:
     y = row(y, vals, widths, 38)
 y = heading(y-14, "Delivered evidence")
-y = para(y, "A local SSH/SFTP session yielded a real Cowrie upload. The paired replay exercises both incident types and includes a benign control. A separate client checks HTTP reachability before and after containment. The 72-hour local observation window is ongoing at report preparation.")
+y = para(y, "A local SSH/SFTP session yielded a real Cowrie upload. The paired replay exercises both incident types and includes a benign control. A separate client checks HTTP reachability before and after containment.")
+y = heading(y-10, "Local observation at submission")
+hours, minutes = divmod(int(OBSERVATION["verified_seconds"] // 60), 60)
+y = para(y, f"At the 18 December 2026 cutoff (20:00 MSK, 17:00 UTC), the loopback SSH listener had accumulated "
+            f"<b>{hours} h {minutes} min</b> of verified coverage. Gaps over 90 seconds: "
+            f"{OBSERVATION['gaps_over_90s_between_heartbeats']}. Local connection events: "
+            f"{OBSERVATION['live_event_counts'].get('connection', 0)}. "
+            "The connection was a local check. The SFTP upload preceded this window. "
+            + link("evidence/observation-submission.json", "Submission snapshot"))
 y = para(y-12, "Project materials: " + " &nbsp; / &nbsp; ".join([link(REPO,"Open repository"), link("docs/demo.mp4","PoC video"), link("docs/lab.md","Reproduction guide")]))
 finish(y)
 
